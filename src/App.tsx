@@ -14,6 +14,8 @@ import { OfficeTicketPage } from "@/pages/OfficeTicketPage";
 import { HelpPage } from "@/pages/HelpPage";
 import { RequirementsPage } from "@/pages/RequirementsPage";
 import { QueueStatusPage } from "@/pages/QueueStatusPage";
+import { QueueCancelPage } from "@/pages/QueueCancelPage";
+import { QueueReschedulePage } from "@/pages/QueueReschedulePage";
 import { MenuPage } from "@/pages/MenuPage";
 import { OrdersPage } from "@/pages/OrdersPage";
 
@@ -67,6 +69,14 @@ export function App() {
                 <Route path="/help" element={<HelpPage />} />
                 <Route path="/requirements" element={<RequirementsPage />} />
                 <Route path="/queue-status" element={<QueueStatusPage />} />
+                <Route
+                  path="/queue-status/:code/cancel"
+                  element={<QueueCancelPage />}
+                />
+                <Route
+                  path="/queue-status/:code/reschedule"
+                  element={<QueueReschedulePage />}
+                />
                 <Route path="/menu" element={<MenuPage />} />
                 <Route path="/orders" element={<OrdersPage />} />
               </Route>

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
-import type { CourseOption, TimeSlot } from "@/data/offices";
+import { OFFICES, type CourseOption, type TimeSlot } from "@/data/offices";
 
 export interface GeneratedTicket {
   code: string;
@@ -9,6 +9,7 @@ export interface GeneratedTicket {
   courseCode: string;
   purpose: string;
   dateLabel: string;
+  slotId?: string;
   timeSlot: string;
   studentId: string;
   qrPayload: string;
@@ -38,6 +39,8 @@ interface QueueBookingContextValue {
     officeName: string;
     studentId: string;
   }) => GeneratedTicket | null;
+  cancelTicket: (code: string) => void;
+  rescheduleTicket: (code: string, newSlot: TimeSlot) => GeneratedTicket | null;
   resetDraft: () => void;
 }
 
@@ -170,6 +173,7 @@ export function QueueBookingProvider({ children }: { children: ReactNode }) {
       courseCode: draft.course.code,
       purpose: finalPurpose,
       dateLabel,
+      slotId: draft.selectedSlot.id,
       timeSlot: draft.selectedSlot.label,
       studentId,
       qrPayload,
@@ -197,6 +201,105 @@ export function QueueBookingProvider({ children }: { children: ReactNode }) {
     return ticket;
   };
 
+  const cancelTicket = (code: string) => {
+    const target = tickets.find((item) => item.code === code);
+    if (!target) return;
+
+    const office = OFFICES.find((item) => item.id === target.officeId);
+    const matchedSlot = office?.timeSlots.find(
+      (slot) => slot.id === target.slotId || slot.label === target.timeSlot
+    );
+
+    if (office && matchedSlot) {
+      const currentRemaining = getRemainingSlots(office.id, matchedSlot);
+      setSlotOverrides((prev) => ({
+        ...prev,
+        [office.id]: {
+          ...(prev[office.id] ?? {}),
+          [matchedSlot.id]: Math.min(matchedSlot.available, currentRemaining + 1),
+        },
+      }));
+    }
+
+    const nextTickets = tickets.filter((item) => item.code !== code);
+    setTickets(nextTickets);
+    setActiveTicket((prev) => (prev?.code === code ? null : prev));
+
+    try {
+      localStorage.setItem(TICKETS_STORAGE_KEY, JSON.stringify(nextTickets));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const rescheduleTicket = (
+    code: string,
+    newSlot: TimeSlot
+  ): GeneratedTicket | null => {
+    const target = tickets.find((item) => item.code === code);
+    if (!target) return null;
+
+    const office = OFFICES.find((item) => item.id === target.officeId);
+    const oldSlot = office?.timeSlots.find(
+      (slot) => slot.id === target.slotId || slot.label === target.timeSlot
+    );
+
+    if (office && oldSlot?.id !== newSlot.id) {
+      setSlotOverrides((prev) => {
+        const officeOverrides = { ...(prev[office.id] ?? {}) };
+        if (oldSlot) {
+          const oldRemaining =
+            officeOverrides[oldSlot.id] !== undefined
+              ? officeOverrides[oldSlot.id]
+              : oldSlot.available;
+          officeOverrides[oldSlot.id] = Math.min(
+            oldSlot.available,
+            oldRemaining + 1
+          );
+        }
+        const newRemaining =
+          officeOverrides[newSlot.id] !== undefined
+            ? officeOverrides[newSlot.id]
+            : newSlot.available;
+        officeOverrides[newSlot.id] = Math.max(0, newRemaining - 1);
+
+        return {
+          ...prev,
+          [office.id]: officeOverrides,
+        };
+      });
+    }
+
+    const updatedTicket: GeneratedTicket = {
+      ...target,
+      slotId: newSlot.id,
+      timeSlot: newSlot.label,
+      qrPayload: JSON.stringify({
+        code: target.code,
+        studentId: target.studentId,
+        office: target.officeName,
+        course: target.courseCode,
+        purpose: target.purpose,
+        date: target.dateLabel,
+        timeSlot: newSlot.label,
+      }),
+    };
+
+    const nextTickets = tickets.map((item) =>
+      item.code === code ? updatedTicket : item
+    );
+    setTickets(nextTickets);
+    setActiveTicket((prev) => (prev?.code === code ? updatedTicket : prev));
+
+    try {
+      localStorage.setItem(TICKETS_STORAGE_KEY, JSON.stringify(nextTickets));
+    } catch {
+      // Ignore storage errors
+    }
+
+    return updatedTicket;
+  };
+
   const resetDraft = () => {
     setDraft(EMPTY_DRAFT);
     setActiveTicket(null);
@@ -216,6 +319,8 @@ export function QueueBookingProvider({ children }: { children: ReactNode }) {
         setSelectedSlot,
         getRemainingSlots,
         confirmTicket,
+        cancelTicket,
+        rescheduleTicket,
         resetDraft,
       }}
     >

@@ -22,6 +22,7 @@ const NOTIFICATIONS = [
 ];
 
 const MENU_ITEMS = [
+  { label: "Home", to: "/home" },
   { label: "Help", to: "/help" },
   { label: "Requirements", to: "/requirements" },
   { label: "Queue Status", to: "/queue-status" },
