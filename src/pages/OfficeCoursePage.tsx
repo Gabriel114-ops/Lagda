@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { ChevronDown, ChevronUp, Check } from "lucide-react";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
 import { COURSE_OPTIONS, OFFICES } from "@/data/offices";
 import { useQueueBooking } from "@/context/QueueBookingContext";
@@ -39,33 +39,30 @@ export function OfficeCoursePage() {
   };
 
   return (
-    <div className="mx-auto max-w-md pb-10">
-      <QpassHeader />
+    <div className="space-y-4">
+      <QpassHeader step={1} totalSteps={4} />
 
-      <section className="mb-4">
-        <h2 className="text-xl font-extrabold leading-tight tracking-tight text-lagda-navy sm:text-2xl">
+      <section>
+        <h2 className="text-lg font-bold tracking-tight text-[#0f172a]">
           Course
         </h2>
-        <p className="mt-0.5 text-[13px] font-medium text-[#475569] sm:text-sm">
-          What course are you?
-        </p>
+        <p className="mt-0.5 text-xs text-[#64748b]">What course are you?</p>
       </section>
 
-      {/* Dropdown card matching the mockup */}
-      <Card className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white shadow-sm">
+      <Card className="overflow-hidden border-[#e8eef5] bg-white">
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
-          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-medium text-lagda-navy transition-colors hover:bg-[#f8fafc] cursor-pointer"
+          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-semibold text-[#0f172a] transition-colors hover:bg-[#f8fafc] cursor-pointer"
         >
-          <span className={cn(!draft.course && "text-[#475569]")}>
+          <span className={cn(!draft.course && "font-medium text-[#94a3b8]")}>
             {draft.course ? draft.course.name : "--Select Course--"}
           </span>
           {isOpen ? (
-            <ChevronUp className="h-4 w-4 shrink-0 text-[#64748b]" />
+            <ChevronUp className="h-4 w-4 shrink-0 text-[#94a3b8]" />
           ) : (
-            <ChevronDown className="h-4 w-4 shrink-0 text-[#64748b]" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-[#94a3b8]" />
           )}
         </button>
 
@@ -73,7 +70,7 @@ export function OfficeCoursePage() {
           <div
             role="listbox"
             aria-label="Course options"
-            className="border-t border-[#eef2f6] py-1"
+            className="divide-y divide-[#f1f5f9] border-t border-[#f1f5f9] p-1.5"
           >
             {COURSE_OPTIONS.map((course) => {
               const selected = draft.course?.code === course.code;
@@ -88,16 +85,40 @@ export function OfficeCoursePage() {
                     setError(null);
                   }}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-[13px] transition-colors cursor-pointer sm:text-sm",
+                    "flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left transition-colors cursor-pointer",
                     selected
-                      ? "bg-[#eaf6fc] font-semibold text-lagda-navy"
+                      ? "bg-lagda-blue-soft text-lagda-blue"
                       : "text-[#334155] hover:bg-[#f8fafc]"
                   )}
                 >
-                  <span>{course.name}</span>
-                  {selected && (
-                    <Check className="h-4 w-4 shrink-0 text-lagda-blue" />
-                  )}
+                  <div>
+                    <p
+                      className={cn(
+                        "text-sm leading-snug",
+                        selected ? "font-semibold" : "font-medium"
+                      )}
+                    >
+                      {course.name}
+                    </p>
+                    <p
+                      className={cn(
+                        "mt-0.5 text-[11px]",
+                        selected ? "text-lagda-blue/80" : "text-[#94a3b8]"
+                      )}
+                    >
+                      {course.code}
+                    </p>
+                  </div>
+                  <span
+                    className={cn(
+                      "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                      selected
+                        ? "border-lagda-blue bg-lagda-blue text-white"
+                        : "border-[#cbd5e1] bg-white"
+                    )}
+                  >
+                    {selected && <Check className="h-3 w-3 stroke-[3]" />}
+                  </span>
                 </button>
               );
             })}

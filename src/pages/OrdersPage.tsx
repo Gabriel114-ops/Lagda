@@ -28,19 +28,22 @@ export function OrdersPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-lagda-navy">
+    <div className="space-y-5">
+      <section className="pt-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-lagda-blue">
+          Canteen
+        </p>
+        <h1 className="mt-1 text-[26px] font-extrabold tracking-tight text-[#0f172a]">
           Your Orders
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 text-sm text-[#64748b]">
           Review your current basket and track canteen pickup orders.
         </p>
-      </div>
+      </section>
 
       {recentOrderId && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+        <div className="flex items-center gap-3 rounded-2xl bg-emerald-50 px-4 py-3 text-xs text-emerald-800 ring-1 ring-emerald-200/70">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
           <p>
             Order <strong>{recentOrderId}</strong> has been placed and is now
             being prepared at the canteen.
@@ -48,154 +51,150 @@ export function OrdersPage() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="bg-white lg:col-span-3">
-          <CardHeader>
-            <CardTitle className="text-lg font-bold text-lagda-navy">
-              Current Basket
-            </CardTitle>
-            <CardDescription>
-              Adjust quantities before placing your canteen order.
-            </CardDescription>
-          </CardHeader>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base font-bold text-[#0f172a]">
+            Current Basket
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Adjust quantities before placing your canteen order.
+          </CardDescription>
+        </CardHeader>
 
-          <CardContent>
-            {items.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                  <ShoppingBag className="h-6 w-6" />
-                </div>
-                <p className="mt-3 text-sm font-medium text-lagda-navy">
-                  Your basket is empty
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Add meals, snacks, or drinks from the menu to get started.
-                </p>
-                <Button
-                  variant="lagda"
-                  size="sm"
-                  className="mt-4"
-                  onClick={() => navigate("/menu")}
-                >
-                  Browse Menu
-                </Button>
+        <CardContent>
+          {items.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-lagda-blue-soft text-lagda-blue">
+                <ShoppingBag className="h-5 w-5" />
               </div>
-            ) : (
-              <ul className="divide-y divide-border/70">
-                {items.map((item) => (
-                  <li
-                    key={item.id}
-                    className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-lagda-navy">
-                        {item.name}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        ₱{item.price} each
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => updateQuantity(item.id, -1)}
-                        aria-label={`Decrease quantity of ${item.name}`}
-                      >
-                        <Minus className="h-3.5 w-3.5" />
-                      </Button>
-                      <span className="min-w-5 text-center text-sm font-semibold text-lagda-navy">
-                        {item.quantity}
-                      </span>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => updateQuantity(item.id, 1)}
-                        aria-label={`Increase quantity of ${item.name}`}
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                        onClick={() => removeItem(item.id)}
-                        aria-label={`Remove ${item.name}`}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-
-          {items.length > 0 && (
-            <CardFooter className="flex flex-col gap-3 border-t border-border/70 pt-4">
-              <div className="flex w-full items-center justify-between text-sm">
-                <span className="text-muted-foreground">Total Amount</span>
-                <span className="text-xl font-extrabold text-lagda-navy">
-                  ₱{totalPrice}
-                </span>
-              </div>
+              <p className="mt-3 text-sm font-bold text-[#0f172a]">
+                Your basket is empty
+              </p>
+              <p className="mt-1 text-xs text-[#64748b]">
+                Add meals, snacks, or drinks from the menu to get started.
+              </p>
               <Button
                 variant="lagda"
-                size="lg"
-                className="w-full"
-                onClick={handleCheckout}
+                size="sm"
+                className="mt-4"
+                onClick={() => navigate("/menu")}
               >
-                Place Order
+                Browse Menu
               </Button>
-            </CardFooter>
-          )}
-        </Card>
-
-        <Card className="bg-white lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-lg font-bold text-lagda-navy">
-              Recent Orders
-            </CardTitle>
-            <CardDescription>
-              Orders placed during this session.
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent>
-            {orders.length === 0 ? (
-              <p className="py-6 text-center text-xs text-muted-foreground">
-                No orders placed yet.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {orders.map((order) => (
-                  <div
-                    key={order.id}
-                    className="rounded-xl border border-border/80 bg-[#f9fafc] p-3.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-lagda-navy">
-                        {order.id}
-                      </span>
-                      <Badge variant="secondary">{order.status}</Badge>
-                    </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Placed at {order.createdAt} ·{" "}
-                      {order.items.reduce((sum, i) => sum + i.quantity, 0)} items
+            </div>
+          ) : (
+            <ul className="divide-y divide-[#f1f5f9]">
+              {items.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#0f172a]">
+                      {item.name}
                     </p>
-                    <p className="mt-2 text-sm font-bold text-lagda-navy">
-                      Total: ₱{order.total}
-                    </p>
+                    <p className="text-xs text-[#64748b]">₱{item.price} each</p>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-7 w-7 rounded-lg"
+                      onClick={() => updateQuantity(item.id, -1)}
+                      aria-label={`Decrease quantity of ${item.name}`}
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </Button>
+                    <span className="min-w-5 text-center text-sm font-semibold text-[#0f172a]">
+                      {item.quantity}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-7 w-7 rounded-lg"
+                      onClick={() => updateQuantity(item.id, 1)}
+                      aria-label={`Increase quantity of ${item.name}`}
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 rounded-lg text-[#94a3b8] hover:text-rose-500"
+                      onClick={() => removeItem(item.id)}
+                      aria-label={`Remove ${item.name}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+
+        {items.length > 0 && (
+          <CardFooter className="flex flex-col gap-3 border-t border-[#f1f5f9] pt-4">
+            <div className="flex w-full items-center justify-between text-sm">
+              <span className="text-[#64748b]">Total Amount</span>
+              <span className="text-xl font-extrabold text-[#0f172a]">
+                ₱{totalPrice}
+              </span>
+            </div>
+            <Button
+              variant="lagda"
+              size="lg"
+              className="w-full"
+              onClick={handleCheckout}
+            >
+              Place Order
+            </Button>
+          </CardFooter>
+        )}
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base font-bold text-[#0f172a]">
+            Recent Orders
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Orders placed during this session.
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          {orders.length === 0 ? (
+            <p className="py-5 text-center text-xs text-[#64748b]">
+              No orders placed yet.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {orders.map((order) => (
+                <div
+                  key={order.id}
+                  className="rounded-xl bg-[#f8fafc] p-3.5 ring-1 ring-[#eef2f6]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-[#0f172a]">
+                      {order.id}
+                    </span>
+                    <Badge variant="secondary">{order.status}</Badge>
+                  </div>
+                  <p className="mt-1 text-xs text-[#64748b]">
+                    Placed at {order.createdAt} ·{" "}
+                    {order.items.reduce((sum, i) => sum + i.quantity, 0)} items
+                  </p>
+                  <p className="mt-2 text-sm font-bold text-[#0f172a]">
+                    Total: ₱{order.total}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

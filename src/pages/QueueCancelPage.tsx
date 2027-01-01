@@ -1,4 +1,5 @@
 import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { AlertCircle } from "lucide-react";
 
 import { useQueueBooking } from "@/context/QueueBookingContext";
 import { Button } from "@/components/ui/button";
@@ -21,21 +22,29 @@ export function QueueCancelPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md pt-4 pb-10">
-      <Card className="rounded-2xl border border-[#e2e8f0] bg-white px-6 py-12 text-center shadow-sm sm:px-8">
-        <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-lagda-navy sm:text-[32px]">
+    <div className="flex min-h-[60dvh] items-center justify-center">
+      <Card className="w-full px-6 py-10 text-center sm:px-8">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
+          <AlertCircle className="h-6 w-6" />
+        </div>
+
+        <h1 className="mt-4 text-[26px] font-extrabold leading-tight tracking-tight text-[#0f172a]">
           Cancel Queue
         </h1>
-        <p className="mx-auto mt-2.5 max-w-[260px] text-[13px] leading-snug text-[#475569]">
+        <p className="mx-auto mt-2 max-w-[260px] text-sm leading-relaxed text-[#64748b]">
           Do you wish to cancel and remove your queue from the list?
         </p>
 
-        <div className="mt-8 flex items-center justify-center gap-4">
+        <p className="mt-4 inline-flex items-center rounded-full bg-[#f1f5f9] px-3 py-1 text-xs font-semibold text-[#475569]">
+          {ticket.code} · {ticket.timeSlot}
+        </p>
+
+        <div className="mt-7 flex items-center gap-3">
           <Button
             type="button"
             variant="lagda"
             onClick={handleConfirmCancel}
-            className="h-11 min-w-[120px] flex-1 max-w-[152px] rounded-xl text-sm font-semibold shadow-sm"
+            className="h-12 flex-1"
           >
             Confirm
           </Button>
@@ -43,7 +52,7 @@ export function QueueCancelPage() {
             type="button"
             variant="outline"
             onClick={() => navigate("/queue-status")}
-            className="h-11 min-w-[120px] flex-1 max-w-[152px] rounded-xl border-[#e2e8f0] bg-white text-sm font-semibold text-lagda-blue shadow-xs hover:bg-[#f1f6fc] hover:text-lagda-blue"
+            className="h-12 flex-1 text-[#475569]"
           >
             Back
           </Button>

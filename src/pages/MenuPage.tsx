@@ -9,7 +9,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -39,22 +38,22 @@ export function MenuPage() {
     items.find((entry) => entry.id === id)?.quantity ?? 0;
 
   return (
-    <div className="space-y-6 pb-20 sm:pb-6">
-      <section className="rounded-2xl bg-lagda-navy px-6 py-7 text-white shadow-lg shadow-lagda-navy/15 sm:px-8">
-        <p className="text-xs font-medium uppercase tracking-wider text-[#b7c1e6]">
+    <div className="space-y-5 pb-6">
+      <section className="rounded-2xl bg-gradient-to-br from-[#0b74e5] to-[#0055cc] px-5 py-6 text-white shadow-[0_12px_28px_-12px_rgba(11,116,229,0.5)]">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-white/80">
           Lagda Canteen Online Ordering
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="mt-1 text-2xl font-extrabold tracking-tight">
           Good day{user?.idNumber ? `, ${user.idNumber}` : ""}!
         </h1>
-        <p className="mt-1 max-w-xl text-sm text-[#c7cde6]">
+        <p className="mt-1 text-xs text-white/85">
           Order your meals, snacks, and drinks ahead of time and skip the recess
           line.
         </p>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Menu categories">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Menu categories">
           {CATEGORIES.map((category) => (
             <Button
               key={category}
@@ -63,7 +62,7 @@ export function MenuPage() {
               size="sm"
               variant={selectedCategory === category ? "default" : "outline"}
               onClick={() => setSelectedCategory(category)}
-              className="rounded-full px-4"
+              className="rounded-full px-3.5"
             >
               {category}
             </Button>
@@ -72,31 +71,31 @@ export function MenuPage() {
 
         {totalItems > 0 && (
           <Button
-            variant="lagda"
+            variant="secondary"
             size="sm"
             onClick={() => navigate("/orders")}
-            className="hidden gap-2 rounded-full sm:inline-flex"
+            className="gap-1.5 rounded-full"
           >
-            <ShoppingBag className="h-4 w-4" />
-            View Order ({totalItems}) · ₱{totalPrice}
+            <ShoppingBag className="h-3.5 w-3.5" />
+            {totalItems} · ₱{totalPrice}
           </Button>
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="space-y-3">
         {filteredItems.map((item) => {
           const qty = getQty(item.id);
           return (
-            <Card key={item.id} className="flex flex-col border-border/80 bg-white">
+            <Card key={item.id} className="overflow-hidden">
               <CardHeader className="pb-3">
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <Badge variant="muted">{item.category}</Badge>
-                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-[#64748b]">
                     <Clock className="h-3 w-3" />
                     {item.prepTime}
                   </span>
                 </div>
-                <CardTitle className="pt-2 text-base font-bold text-lagda-navy">
+                <CardTitle className="pt-2 text-[15px] font-bold text-[#0f172a]">
                   {item.name}
                 </CardTitle>
                 <CardDescription className="text-xs leading-relaxed">
@@ -104,10 +103,8 @@ export function MenuPage() {
                 </CardDescription>
               </CardHeader>
 
-              <CardContent className="flex-1" />
-
-              <CardFooter className="flex items-center justify-between border-t border-border/60 pt-4">
-                <span className="text-lg font-extrabold text-lagda-navy">
+              <CardFooter className="flex items-center justify-between border-t border-[#f1f5f9] pt-3.5">
+                <span className="text-base font-extrabold text-[#0f172a]">
                   ₱{item.price}
                 </span>
 
@@ -122,17 +119,17 @@ export function MenuPage() {
                     Add
                   </Button>
                 ) : (
-                  <div className="flex items-center gap-2 rounded-lg bg-lagda-navy/5 p-1">
+                  <div className="flex items-center gap-2 rounded-lg bg-[#f1f5f9] p-1">
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 text-lagda-navy"
+                      className="h-7 w-7 text-[#0f172a]"
                       onClick={() => updateQuantity(item.id, -1)}
                       aria-label={`Remove one ${item.name}`}
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </Button>
-                    <span className="min-w-5 text-center text-sm font-bold text-lagda-navy">
+                    <span className="min-w-5 text-center text-sm font-bold text-[#0f172a]">
                       {qty}
                     </span>
                     <Button
@@ -151,23 +148,6 @@ export function MenuPage() {
           );
         })}
       </div>
-
-      {/* Mobile sticky order summary bar */}
-      {totalItems > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white/95 p-3 backdrop-blur sm:hidden">
-          <Button
-            variant="lagda"
-            className="h-11 w-full justify-between rounded-xl px-4 text-sm font-semibold"
-            onClick={() => navigate("/orders")}
-          >
-            <span className="inline-flex items-center gap-2">
-              <ShoppingBag className="h-4 w-4" />
-              {totalItems} {totalItems === 1 ? "item" : "items"}
-            </span>
-            <span>Review Order · ₱{totalPrice}</span>
-          </Button>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,8 +1,10 @@
 import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { CheckCircle2 } from "lucide-react";
 
 import { OFFICES } from "@/data/offices";
 import { useQueueBooking } from "@/context/QueueBookingContext";
 import { QpassActionRow, QpassHeader } from "@/components/QpassFlowParts";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
 export function OfficeRequirementsPage() {
@@ -25,34 +27,36 @@ export function OfficeRequirementsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md pb-10">
-      <QpassHeader />
+    <div className="space-y-4">
+      <QpassHeader step={3} totalSteps={4} />
 
-      <p className="mb-3 text-[13px] font-medium text-[#475569] sm:text-sm">
+      <p className="text-xs font-medium text-[#64748b]">
         Before you sign, here are the requirements:
       </p>
 
-      <Card className="min-h-[210px] rounded-xl border border-[#e2e8f0] bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-base font-extrabold tracking-tight text-lagda-navy sm:text-lg">
-          {office.name}
-        </h2>
+      <Card className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#f1f5f9]">
+          <h2 className="text-base font-bold tracking-tight text-[#0f172a]">
+            {office.name}
+          </h2>
+          <Badge variant="secondary">Checklist</Badge>
+        </div>
 
-        <ul className="mt-4 space-y-3 text-[13px] font-medium text-[#334155] sm:text-sm">
+        <ul className="mt-4 space-y-3.5 text-sm text-[#334155]">
           {office.requirements.map((req) => (
-            <li key={req} className="leading-snug">
-              *{req}
+            <li key={req} className="flex items-start gap-3 leading-snug">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lagda-blue" />
+              <span>{req}</span>
             </li>
           ))}
         </ul>
       </Card>
 
-      <div className="mt-2">
-        <QpassActionRow
-          onBack={() => navigate(`/office/${office.id}/purpose`)}
-          onConfirm={() => navigate(`/office/${office.id}/slots`)}
-          helperText='Click "Confirm" to proceed'
-        />
-      </div>
+      <QpassActionRow
+        onBack={() => navigate(`/office/${office.id}/purpose`)}
+        onConfirm={() => navigate(`/office/${office.id}/slots`)}
+        helperText='Click "Confirm" to proceed'
+      />
     </div>
   );
 }

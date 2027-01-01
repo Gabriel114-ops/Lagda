@@ -45,32 +45,32 @@ export function OfficePurposePage() {
   };
 
   return (
-    <div className="mx-auto max-w-md pb-10">
-      <QpassHeader />
+    <div className="space-y-4">
+      <QpassHeader step={2} totalSteps={4} />
 
-      <section className="mb-4">
-        <h2 className="text-xl font-extrabold leading-tight tracking-tight text-lagda-navy sm:text-2xl">
+      <section>
+        <h2 className="text-lg font-bold tracking-tight text-[#0f172a]">
           Purpose
         </h2>
-        <p className="mt-0.5 text-[13px] font-medium text-[#475569] sm:text-sm">
+        <p className="mt-0.5 text-xs text-[#64748b]">
           What brings you here today?
         </p>
       </section>
 
-      <Card className="overflow-hidden rounded-xl border border-[#e2e8f0] bg-white shadow-sm">
+      <Card className="overflow-hidden border-[#e8eef5] bg-white">
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
-          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-medium text-lagda-navy transition-colors hover:bg-[#f8fafc] cursor-pointer"
+          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-semibold text-[#0f172a] transition-colors hover:bg-[#f8fafc] cursor-pointer"
         >
-          <span className={cn(!draft.purpose && "text-[#475569]")}>
+          <span className={cn(!draft.purpose && "font-medium text-[#94a3b8]")}>
             {draft.purpose || "--Select Purposes--"}
           </span>
           {isOpen ? (
-            <ChevronUp className="h-4 w-4 shrink-0 text-[#64748b]" />
+            <ChevronUp className="h-4 w-4 shrink-0 text-[#94a3b8]" />
           ) : (
-            <ChevronDown className="h-4 w-4 shrink-0 text-[#64748b]" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-[#94a3b8]" />
           )}
         </button>
 
@@ -78,7 +78,7 @@ export function OfficePurposePage() {
           <div
             role="listbox"
             aria-label="Purpose options"
-            className="border-t border-[#eef2f6] py-1"
+            className="divide-y divide-[#f1f5f9] border-t border-[#f1f5f9] p-1.5"
           >
             {PURPOSE_OPTIONS.map((option) => {
               const selected = draft.purpose === option;
@@ -93,16 +93,23 @@ export function OfficePurposePage() {
                     setError(null);
                   }}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-[13px] transition-colors cursor-pointer sm:text-sm",
+                    "flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left text-sm transition-colors cursor-pointer",
                     selected
-                      ? "bg-[#eaf6fc] font-semibold text-lagda-navy"
-                      : "text-[#334155] hover:bg-[#f8fafc]"
+                      ? "bg-lagda-blue-soft font-semibold text-lagda-blue"
+                      : "font-medium text-[#334155] hover:bg-[#f8fafc]"
                   )}
                 >
                   <span>{option}</span>
-                  {selected && (
-                    <Check className="h-4 w-4 shrink-0 text-lagda-blue" />
-                  )}
+                  <span
+                    className={cn(
+                      "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                      selected
+                        ? "border-lagda-blue bg-lagda-blue text-white"
+                        : "border-[#cbd5e1] bg-white"
+                    )}
+                  >
+                    {selected && <Check className="h-3 w-3 stroke-[3]" />}
+                  </span>
                 </button>
               );
             })}
@@ -111,18 +118,15 @@ export function OfficePurposePage() {
       </Card>
 
       {draft.purpose === "Others, please specify" && (
-        <div className="mt-3">
-          <Input
-            type="text"
-            placeholder="Type your purpose here..."
-            value={draft.customPurpose}
-            onChange={(e) => {
-              setCustomPurpose(e.target.value);
-              if (error) setError(null);
-            }}
-            className="h-11 rounded-xl border-[#dce6f5] bg-white"
-          />
-        </div>
+        <Input
+          type="text"
+          placeholder="Type your purpose here..."
+          value={draft.customPurpose}
+          onChange={(e) => {
+            setCustomPurpose(e.target.value);
+            if (error) setError(null);
+          }}
+        />
       )}
 
       <QpassActionRow

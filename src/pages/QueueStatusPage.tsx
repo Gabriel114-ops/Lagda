@@ -3,6 +3,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { CalendarClock } from "lucide-react";
 
 import { useQueueBooking } from "@/context/QueueBookingContext";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -11,110 +12,112 @@ export function QueueStatusPage() {
   const { tickets } = useQueueBooking();
 
   return (
-    <div className="mx-auto max-w-md space-y-5 pb-12">
-      {/* Centered heading matching the mockup */}
-      <section className="pb-1 pt-2 text-center sm:pt-3">
-        <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-lagda-navy sm:text-[34px]">
+    <div className="space-y-5">
+      <section className="pt-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-lagda-blue">
+          Tickets
+        </p>
+        <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-[#0f172a]">
           Queue Status
         </h1>
-        <p className="mt-1.5 text-[12px] font-medium text-[#475569] sm:text-[13px]">
+        <p className="mt-1 text-sm text-[#64748b]">
           Track your Queue Status anytime here at Qpass!
         </p>
       </section>
 
       {tickets.length === 0 ? (
-        <Card className="rounded-2xl border border-[#e2e8f0] bg-white px-6 py-10 text-center shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#eaf6fc] text-lagda-blue">
+        <Card className="px-6 py-12 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-lagda-blue-soft text-lagda-blue">
             <CalendarClock className="h-6 w-6" />
           </div>
-          <p className="mt-3 text-base font-bold text-lagda-navy">
+          <p className="mt-4 text-base font-bold text-[#0f172a]">
             No active queue tickets
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mx-auto mt-1 max-w-xs text-xs text-[#64748b]">
             Choose an office on the Home Page to reserve a time slot and get a
             QR code.
           </p>
           <Button
             variant="lagda"
             onClick={() => navigate("/home")}
-            className="mt-5 h-10 rounded-xl px-6 text-sm font-semibold"
+            className="mt-5 h-10 px-6 text-sm"
           >
             Get a Slot
           </Button>
         </Card>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {tickets.map((ticket) => (
-            <Card
-              key={ticket.code}
-              className="rounded-2xl border border-[#e2e8f0] bg-white px-6 py-7 shadow-sm sm:px-8"
-            >
-              {/* Scannable QR code */}
-              <div className="flex justify-center">
-                <div className="rounded-lg bg-white p-1.5">
+            <Card key={ticket.code} className="overflow-hidden p-5 sm:p-6">
+              <div className="flex items-center justify-between pb-4 border-b border-[#f1f5f9]">
+                <div>
+                  <p className="text-[11px] font-medium text-[#64748b]">
+                    {ticket.officeName}
+                  </p>
+                  <p
+                    aria-label={`Queue code ${ticket.code}`}
+                    className="mt-0.5 text-2xl font-extrabold tracking-[0.06em] text-[#0f172a]"
+                  >
+                    {ticket.code}
+                  </p>
+                </div>
+                <Badge variant="secondary">Active</Badge>
+              </div>
+
+              <div className="flex justify-center py-5">
+                <div className="rounded-xl bg-[#f8fafc] p-3 ring-1 ring-[#eef2f6]">
                   <QRCodeSVG
                     value={ticket.qrPayload}
-                    size={168}
+                    size={156}
                     level="M"
-                    bgColor="#ffffff"
-                    fgColor="#000000"
+                    bgColor="#f8fafc"
+                    fgColor="#0f172a"
                   />
                 </div>
               </div>
 
-              {/* Unique 5-character code */}
-              <p
-                aria-label={`Queue code ${ticket.code}`}
-                className="mt-3 text-center text-[30px] font-extrabold leading-none tracking-[0.06em] text-lagda-navy sm:text-[34px]"
-              >
-                {ticket.code}
-              </p>
-
-              {/* Ticket details */}
-              <dl className="mt-5 space-y-1.5 text-[12px] text-[#334155] sm:text-[13px]">
-                <div className="flex flex-wrap gap-1.5">
-                  <dt className="font-bold text-lagda-navy">Date :</dt>
-                  <dd>{ticket.dateLabel}</dd>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <dt className="font-bold text-lagda-navy">Scheduled for :</dt>
-                  <dd>{ticket.timeSlot}</dd>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <dt className="font-bold text-lagda-navy">Purpose:</dt>
-                  <dd>{ticket.purpose}</dd>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <dt className="font-bold text-lagda-navy">Location:</dt>
-                  <dd>{ticket.officeName}</dd>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <dt className="font-bold text-lagda-navy">Course:</dt>
-                  <dd>{ticket.courseCode}</dd>
-                </div>
+              <dl className="divide-y divide-[#f1f5f9] border-t border-[#f1f5f9] text-[13px]">
+                {[
+                  ["Date", ticket.dateLabel],
+                  ["Scheduled for", ticket.timeSlot],
+                  ["Purpose", ticket.purpose],
+                  ["Location", ticket.officeName],
+                  ["Course", ticket.courseCode],
+                ].map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="flex items-center justify-between gap-3 py-2.5"
+                  >
+                    <dt className="text-xs font-medium text-[#64748b]">
+                      {label}
+                    </dt>
+                    <dd className="text-right font-semibold text-[#0f172a]">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
               </dl>
 
-              {/* Stacked Reschedule & Cancel buttons */}
-              <div className="mt-6 flex flex-col items-center gap-2.5">
-                <Button
-                  type="button"
-                  variant="lagda"
-                  onClick={() =>
-                    navigate(`/queue-status/${ticket.code}/reschedule`)
-                  }
-                  className="h-10 w-full max-w-[180px] rounded-xl text-xs font-semibold shadow-sm sm:text-sm"
-                >
-                  Reschedule
-                </Button>
+              <div className="mt-5 flex items-center gap-3">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() =>
                     navigate(`/queue-status/${ticket.code}/cancel`)
                   }
-                  className="h-10 w-full max-w-[180px] rounded-xl border-[#e2e8f0] bg-white text-xs font-semibold text-lagda-blue shadow-xs hover:bg-[#f1f6fc] hover:text-lagda-blue sm:text-sm"
+                  className="h-11 flex-1 text-sm font-semibold text-[#475569]"
                 >
                   Cancel
+                </Button>
+                <Button
+                  type="button"
+                  variant="lagda"
+                  onClick={() =>
+                    navigate(`/queue-status/${ticket.code}/reschedule`)
+                  }
+                  className="h-11 flex-[1.4] text-sm font-semibold"
+                >
+                  Reschedule
                 </Button>
               </div>
             </Card>
