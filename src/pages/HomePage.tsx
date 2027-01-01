@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import { OFFICES } from "@/data/offices";
+import { generateTimeSlotsForDay } from "@/lib/slots";
 import { useQueueBooking } from "@/context/QueueBookingContext";
 import { Card } from "@/components/ui/card";
 
@@ -24,7 +25,8 @@ function getOfficeIcon(id: string) {
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { startOfficeFlow, getRemainingSlots, tickets } = useQueueBooking();
+  const { startOfficeFlow, tickets } = useQueueBooking();
+  const now = new Date();
 
   const handleSelectOffice = (officeId: string) => {
     startOfficeFlow(officeId);
@@ -81,10 +83,20 @@ export function HomePage() {
         <div className="space-y-3">
           {OFFICES.map((office) => {
             const Icon = getOfficeIcon(office.id);
-            const totalLeft = office.timeSlots.reduce(
-              (sum, slot) => sum + getRemainingSlots(office.id, slot),
-              0
-            );
+            const todayCount = generateTimeSlotsForDay(
+              office.id,
+              "today",
+              now
+            ).length;
+            const tomorrowCount = generateTimeSlotsForDay(
+              office.id,
+              "tomorrow",
+              now
+            ).length;
+            const availabilityText =
+              todayCount > 0
+                ? `${todayCount} times today`
+                : `${tomorrowCount} times tomorrow`;
 
             return (
               <button
@@ -108,7 +120,7 @@ export function HomePage() {
                         {office.unavailableLabel}
                       </span>
                       <span className="text-lagda-blue font-semibold">
-                        {totalLeft} slots left
+                        {availabilityText}
                       </span>
                     </div>
                   </div>

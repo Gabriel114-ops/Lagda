@@ -1,9 +1,3 @@
-export interface TimeSlot {
-  id: string;
-  label: string;
-  available: number;
-}
-
 export interface CourseOption {
   code: string;
   name: string;
@@ -18,7 +12,6 @@ export interface OfficeInfo {
   location: string;
   description: string;
   requirements: string[];
-  timeSlots: TimeSlot[];
 }
 
 export const COURSE_OPTIONS: CourseOption[] = [
@@ -48,12 +41,6 @@ export const OFFICES: OfficeInfo[] = [
       "Must have completed the google form attendance",
       "Must have completed the student inventory form",
     ],
-    timeSlots: [
-      { id: "slot-1", label: "8:00 AM - 8:05AM", available: 12 },
-      { id: "slot-2", label: "8:05 AM - 8:10AM", available: 15 },
-      { id: "slot-3", label: "8:10 AM - 8:15AM", available: 13 },
-      { id: "slot-4", label: "8:15 AM - 8:20AM", available: 6 },
-    ],
   },
   {
     id: "clinic",
@@ -69,12 +56,6 @@ export const OFFICES: OfficeInfo[] = [
       "Must have accomplished the health declaration form",
       "Must present medical certificate (if follow-up)",
     ],
-    timeSlots: [
-      { id: "slot-1", label: "8:00 AM - 8:05AM", available: 10 },
-      { id: "slot-2", label: "8:05 AM - 8:10AM", available: 14 },
-      { id: "slot-3", label: "8:10 AM - 8:15AM", available: 11 },
-      { id: "slot-4", label: "8:15 AM - 8:20AM", available: 5 },
-    ],
   },
   {
     id: "registrar",
@@ -89,12 +70,6 @@ export const OFFICES: OfficeInfo[] = [
       "Must bring your valid school ID and assessment form",
       "Must have settled pending departmental clearances",
       "Must bring official receipt (for document requests)",
-    ],
-    timeSlots: [
-      { id: "slot-1", label: "8:00 AM - 8:05AM", available: 8 },
-      { id: "slot-2", label: "8:05 AM - 8:10AM", available: 12 },
-      { id: "slot-3", label: "8:10 AM - 8:15AM", available: 9 },
-      { id: "slot-4", label: "8:15 AM - 8:20AM", available: 4 },
     ],
   },
 ];

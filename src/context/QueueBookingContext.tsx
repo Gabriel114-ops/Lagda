@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
-import { OFFICES, type CourseOption, type TimeSlot } from "@/data/offices";
+import type { CourseOption } from "@/data/offices";
+import type { DynamicTimeSlot } from "@/lib/slots";
 
 export interface GeneratedTicket {
   code: string;
@@ -8,6 +9,7 @@ export interface GeneratedTicket {
   courseName: string;
   courseCode: string;
   purpose: string;
+  dateKey?: string;
   dateLabel: string;
   slotId?: string;
   timeSlot: string;
@@ -20,27 +22,30 @@ interface BookingDraft {
   course: CourseOption | null;
   purpose: string;
   customPurpose: string;
-  selectedSlot: TimeSlot | null;
+  selectedSlot: DynamicTimeSlot | null;
 }
 
 interface QueueBookingContextValue {
   draft: BookingDraft;
   activeTicket: GeneratedTicket | null;
   tickets: GeneratedTicket[];
-  slotOverrides: Record<string, Record<string, number>>;
+  slotOverrides: Record<string, number>;
   startOfficeFlow: (officeId: string) => void;
   setCourse: (course: CourseOption) => void;
   setPurpose: (purpose: string) => void;
   setCustomPurpose: (value: string) => void;
-  setSelectedSlot: (slot: TimeSlot) => void;
-  getRemainingSlots: (officeId: string, slot: TimeSlot) => number;
+  setSelectedSlot: (slot: DynamicTimeSlot | null) => void;
+  getRemainingSlots: (officeId: string, slot: DynamicTimeSlot) => number;
   confirmTicket: (params: {
     officeId: string;
     officeName: string;
     studentId: string;
   }) => GeneratedTicket | null;
   cancelTicket: (code: string) => void;
-  rescheduleTicket: (code: string, newSlot: TimeSlot) => GeneratedTicket | null;
+  rescheduleTicket: (
+    code: string,
+    newSlot: DynamicTimeSlot
+  ) => GeneratedTicket | null;
   resetDraft: () => void;
 }
 
@@ -53,6 +58,10 @@ const EMPTY_DRAFT: BookingDraft = {
   customPurpose: "",
   selectedSlot: null,
 };
+
+function makeOverrideKey(officeId: string, slotId: string): string {
+  return `${officeId}::${slotId}`;
+}
 
 function generateUniqueCode(existingCodes: Set<string>): string {
   // Excludes easily confused characters (0, O, 1, I)
@@ -89,15 +98,11 @@ export function QueueBookingProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState<BookingDraft>(EMPTY_DRAFT);
   const [tickets, setTickets] = useState<GeneratedTicket[]>(loadTickets);
   const [activeTicket, setActiveTicket] = useState<GeneratedTicket | null>(null);
-  const [slotOverrides, setSlotOverrides] = useState<
-    Record<string, Record<string, number>>
-  >({});
+  const [slotOverrides, setSlotOverrides] = useState<Record<string, number>>({});
 
   const startOfficeFlow = useCallback((officeId: string) => {
     setDraft((prev) =>
-      prev.officeId === officeId
-        ? prev
-        : { ...EMPTY_DRAFT, officeId }
+      prev.officeId === officeId ? prev : { ...EMPTY_DRAFT, officeId }
     );
   }, []);
 
@@ -117,13 +122,15 @@ export function QueueBookingProvider({ children }: { children: ReactNode }) {
     setDraft((prev) => ({ ...prev, customPurpose }));
   };
 
-  const setSelectedSlot = (selectedSlot: TimeSlot) => {
+  const setSelectedSlot = (selectedSlot: DynamicTimeSlot | null) => {
     setDraft((prev) => ({ ...prev, selectedSlot }));
   };
 
-  const getRemainingSlots = (officeId: string, slot: TimeSlot) => {
-    const override = slotOverrides[officeId]?.[slot.id];
-    return override !== undefined ? override : slot.available;
+  const getRemainingSlots = (officeId: string, slot: DynamicTimeSlot) => {
+    const key = makeOverrideKey(officeId, slot.id);
+    return slotOverrides[key] !== undefined
+      ? slotOverrides[key]
+      : slot.available;
   };
 
   const confirmTicket = ({
@@ -148,12 +155,7 @@ export function QueueBookingProvider({ children }: { children: ReactNode }) {
 
     const existingCodes = new Set(tickets.map((t) => t.code));
     const code = generateUniqueCode(existingCodes);
-
-    const dateLabel = new Date().toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    });
+    const chosen = draft.selectedSlot;
 
     const qrPayload = JSON.stringify({
       code,
@@ -161,8 +163,8 @@ export function QueueBookingProvider({ children }: { children: ReactNode }) {
       office: officeName,
       course: draft.course.code,
       purpose: finalPurpose,
-      date: dateLabel,
-      timeSlot: draft.selectedSlot.label,
+      date: chosen.dateLabel,
+      timeSlot: chosen.label,
     });
 
     const ticket: GeneratedTicket = {
@@ -172,20 +174,20 @@ export function QueueBookingProvider({ children }: { children: ReactNode }) {
       courseName: draft.course.name,
       courseCode: draft.course.code,
       purpose: finalPurpose,
-      dateLabel,
-      slotId: draft.selectedSlot.id,
-      timeSlot: draft.selectedSlot.label,
+      dateKey: chosen.dateKey,
+      dateLabel: chosen.dateLabel,
+      slotId: chosen.id,
+      timeSlot: chosen.label,
       studentId,
       qrPayload,
     };
 
-    const currentRemaining = getRemainingSlots(officeId, draft.selectedSlot);
+    const key = makeOverrideKey(officeId, chosen.id);
+    const currentRemaining =
+      slotOverrides[key] !== undefined ? slotOverrides[key] : chosen.available;
     setSlotOverrides((prev) => ({
       ...prev,
-      [officeId]: {
-        ...(prev[officeId] ?? {}),
-        [draft.selectedSlot!.id]: Math.max(0, currentRemaining - 1),
-      },
+      [key]: Math.max(0, currentRemaining - 1),
     }));
 
     const nextTickets = [ticket, ...tickets];
@@ -205,20 +207,12 @@ export function QueueBookingProvider({ children }: { children: ReactNode }) {
     const target = tickets.find((item) => item.code === code);
     if (!target) return;
 
-    const office = OFFICES.find((item) => item.id === target.officeId);
-    const matchedSlot = office?.timeSlots.find(
-      (slot) => slot.id === target.slotId || slot.label === target.timeSlot
-    );
-
-    if (office && matchedSlot) {
-      const currentRemaining = getRemainingSlots(office.id, matchedSlot);
-      setSlotOverrides((prev) => ({
-        ...prev,
-        [office.id]: {
-          ...(prev[office.id] ?? {}),
-          [matchedSlot.id]: Math.min(matchedSlot.available, currentRemaining + 1),
-        },
-      }));
+    if (target.slotId) {
+      const key = makeOverrideKey(target.officeId, target.slotId);
+      setSlotOverrides((prev) => {
+        if (prev[key] === undefined) return prev;
+        return { ...prev, [key]: prev[key] + 1 };
+      });
     }
 
     const nextTickets = tickets.filter((item) => item.code !== code);
@@ -234,44 +228,32 @@ export function QueueBookingProvider({ children }: { children: ReactNode }) {
 
   const rescheduleTicket = (
     code: string,
-    newSlot: TimeSlot
+    newSlot: DynamicTimeSlot
   ): GeneratedTicket | null => {
     const target = tickets.find((item) => item.code === code);
     if (!target) return null;
 
-    const office = OFFICES.find((item) => item.id === target.officeId);
-    const oldSlot = office?.timeSlots.find(
-      (slot) => slot.id === target.slotId || slot.label === target.timeSlot
-    );
-
-    if (office && oldSlot?.id !== newSlot.id) {
+    if (target.slotId !== newSlot.id) {
       setSlotOverrides((prev) => {
-        const officeOverrides = { ...(prev[office.id] ?? {}) };
-        if (oldSlot) {
-          const oldRemaining =
-            officeOverrides[oldSlot.id] !== undefined
-              ? officeOverrides[oldSlot.id]
-              : oldSlot.available;
-          officeOverrides[oldSlot.id] = Math.min(
-            oldSlot.available,
-            oldRemaining + 1
-          );
+        const next = { ...prev };
+        if (target.slotId) {
+          const oldKey = makeOverrideKey(target.officeId, target.slotId);
+          if (next[oldKey] !== undefined) {
+            next[oldKey] = next[oldKey] + 1;
+          }
         }
-        const newRemaining =
-          officeOverrides[newSlot.id] !== undefined
-            ? officeOverrides[newSlot.id]
-            : newSlot.available;
-        officeOverrides[newSlot.id] = Math.max(0, newRemaining - 1);
-
-        return {
-          ...prev,
-          [office.id]: officeOverrides,
-        };
+        const newKey = makeOverrideKey(target.officeId, newSlot.id);
+        const currentRemaining =
+          next[newKey] !== undefined ? next[newKey] : newSlot.available;
+        next[newKey] = Math.max(0, currentRemaining - 1);
+        return next;
       });
     }
 
     const updatedTicket: GeneratedTicket = {
       ...target,
+      dateKey: newSlot.dateKey,
+      dateLabel: newSlot.dateLabel,
       slotId: newSlot.id,
       timeSlot: newSlot.label,
       qrPayload: JSON.stringify({
@@ -280,7 +262,7 @@ export function QueueBookingProvider({ children }: { children: ReactNode }) {
         office: target.officeName,
         course: target.courseCode,
         purpose: target.purpose,
-        date: target.dateLabel,
+        date: newSlot.dateLabel,
         timeSlot: newSlot.label,
       }),
     };
